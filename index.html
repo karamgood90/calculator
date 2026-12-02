@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>계산기</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --display-bg: #f6f7f9;
+    --text: #111318;
+    --text-muted: #6b7280;
+    --border: rgba(17, 19, 24, 0.08);
+    --btn-num: #ffffff;
+    --btn-num-active: #e9ecf1;
+    --btn-func: #e6e9ef;
+    --btn-func-active: #d5dae3;
+    --btn-op: #2563eb;
+    --btn-op-text: #ffffff;
+    --btn-op-active: #1d4ed8;
+    --btn-eq: #111827;
+    --btn-eq-text: #ffffff;
+    --btn-eq-active: #030712;
+    --shadow: 0 1px 2px rgba(17, 19, 24, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d0f14;
+      --panel: #161922;
+      --display-bg: #0d0f14;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --btn-num: #1e222d;
+      --btn-num-active: #2a303f;
+      --btn-func: #2b3140;
+      --btn-func-active: #384053;
+      --btn-op: #3b82f6;
+      --btn-op-text: #ffffff;
+      --btn-op-active: #2563eb;
+      --btn-eq: #2563eb;
+      --btn-eq-text: #ffffff;
+      --btn-eq-active: #1d4ed8;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  .app {
+    height: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .calc-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 2px 8px;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: -0.01em;
+  }
+
+  .history-toggle {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .history-toggle:active {
+    opacity: 0.75;
+  }
+
+  .display {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 12px 6px 16px;
+    gap: 6px;
+    position: relative;
+  }
+
+  .toast {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .expr {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 18px;
+    color: var(--text-muted);
+    min-height: 24px;
+    word-break: break-all;
+    text-align: right;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .result-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .result {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: clamp(40px, 11vw, 56px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-align: right;
+    word-break: break-all;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .backspace-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 20px;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .backspace-btn:active {
+    background: var(--btn-func);
+    color: var(--text);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .key {
+    appearance: none;
+    border: none;
+    border-radius: 18px;
+    height: clamp(60px, 13.5vw, 74px);
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 500;
+    background: var(--btn-num);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.06s ease, background-color 0.08s ease;
+  }
+
+  .key:active {
+    transform: scale(0.96);
+    background: var(--btn-num-active);
+  }
+
+  .key.func {
+    background: var(--btn-func);
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .key.func:active {
+    background: var(--btn-func-active);
+  }
+
+  .key.op {
+    background: var(--btn-op);
+    color: var(--btn-op-text);
+    font-size: 26px;
+  }
+
+  .key.op:active, .key.op.active-op {
+    background: var(--btn-op-active);
+  }
+
+  .key.eq {
+    background: var(--btn-eq);
+    color: var(--btn-eq-text);
+    font-size: 26px;
+  }
+
+  .key.eq:active {
+    background: var(--btn-eq-active);
+  }
+
+  .key.zero {
+    grid-column: span 2;
+    justify-content: flex-start;
+    padding-left: 28px;
+  }
+
+  /* History drawer on mobile */
+  .history-pane {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .history-pane.open {
+    display: flex;
+    position: fixed;
+    inset: auto 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+    top: 64px;
+    z-index: 20;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .history-header h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .history-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .small-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .history-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-empty {
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+    margin: auto 0;
+    padding: 24px 0;
+  }
+
+  .history-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: right;
+    cursor: pointer;
+    background: var(--bg);
+  }
+
+  .history-item:active {
+    opacity: 0.75;
+  }
+
+  .history-expr {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .history-res {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  @media (min-width: 720px) {
+    .app {
+      flex-direction: row;
+      align-items: stretch;
+      padding: 24px;
+      gap: 20px;
+    }
+
+    .calc-pane {
+      flex: 1.15;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .history-toggle, .close-history-btn {
+      display: none;
+    }
+
+    .history-pane {
+      display: flex;
+      flex: 0.85;
+      position: static;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <section class="calc-pane" aria-label="계산기">
+      <div class="topbar">
+        <span class="topbar-title">기본 계산기</span>
+        <button class="history-toggle" id="historyToggle" type="button">계산 기록</button>
+      </div>
+
+      <div class="display">
+        <div class="expr" id="expr"></div>
+        <div class="result-row">
+          <div class="result" id="result">0</div>
+          <button class="backspace-btn" id="backspaceBtn" type="button" aria-label="지우기">⌫</button>
+        </div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key func" data-action="clear">AC</button>
+        <button class="key func" data-action="sign">±</button>
+        <button class="key func" data-action="percent">%</button>
+        <button class="key op" data-op="/">÷</button>
+
+        <button class="key" data-num="7">7</button>
+        <button class="key" data-num="8">8</button>
+        <button class="key" data-num="9">9</button>
+        <button class="key op" data-op="*">×</button>
+
+        <button class="key" data-num="4">4</button>
+        <button class="key" data-num="5">5</button>
+        <button class="key" data-num="6">6</button>
+        <button class="key op" data-op="-">−</button>
+
+        <button class="key" data-num="1">1</button>
+        <button class="key" data-num="2">2</button>
+        <button class="key" data-num="3">3</button>
+        <button class="key op" data-op="+">+</button>
+
+        <button class="key zero" data-num="0">0</button>
+        <button class="key" data-num=".">.</button>
+        <button class="key eq" data-action="equals">=</button>
+      </div>
+    </section>
+
+    <aside class="history-pane" id="historyPane" aria-label="계산 기록">
+      <div class="history-header">
+        <h2>계산 기록</h2>
+        <div class="history-actions">
+          <button class="small-btn" id="clearHistoryBtn" type="button">비우기</button>
+          <button class="small-btn close-history-btn" id="closeHistoryBtn" type="button">닫기</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </aside>
+  </div>
+
+<script>
+(() => {
+  const HISTORY_KEY = "calc_history_v1";
+  const exprEl = document.getElementById("expr");
+  const resultEl = document.getElementById("result");
+  const clearBtn = document.querySelector('[data-action="clear"]');
+  const historyPane = document.getElementById("historyPane");
+  const historyToggle = document.getElementById("historyToggle");
+  const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+  const historyListEl = document.getElementById("historyList");
+
+  let current = "0";
+  let prev = null;
+  let op = null;
+  let resetNext = false;
+  let lastExpr = "";
+
+  const opSymbol = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory(items) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 30)));
+    } catch {}
+  }
+
+  function cleanNumber(num) {
+    if (!Number.isFinite(num)) return "오류";
+    const rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+    return String(rounded);
+  }
+
+  function formatDisplay(str) {
+    if (str === "오류" || str === "NaN" || str === "Infinity") return "오류";
+    const neg = str.startsWith("-");
+    const unsigned = neg ? str.slice(1) : str;
+    const [intPart, decPart] = unsigned.split(".");
+    const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const sign = neg ? "-" : "";
+    return decPart !== undefined ? `${sign}${formattedInt}.${decPart}` : `${sign}${formattedInt}`;
+  }
+
+  function updateUI() {
+    resultEl.textContent = formatDisplay(current);
+    clearBtn.textContent = (current !== "0" || prev !== null) ? "C" : "AC";
+    if (op && prev !== null) {
+      exprEl.textContent = `${formatDisplay(prev)} ${opSymbol[op]}`;
+    } else {
+      exprEl.textContent = lastExpr;
+    }
+    document.querySelectorAll(".key.op").forEach(btn => {
+      btn.classList.toggle("active-op", btn.dataset.op === op && resetNext);
+    });
+  }
+
+  function renderHistory() {
+    const items = loadHistory();
+    historyListEl.innerHTML = "";
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "아직 계산 기록이 없어요";
+      historyListEl.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+      div.innerHTML = `<div class="history-expr">${item.expr}</div><div class="history-res">= ${formatDisplay(item.res)}</div>`;
+      div.addEventListener("click", () => {
+        current = item.res;
+        prev = null;
+        op = null;
+        resetNext = true;
+        lastExpr = item.expr;
+        historyPane.classList.remove("open");
+        updateUI();
+      });
+      historyListEl.appendChild(div);
+    });
+  }
+
+  function compute(aStr, bStr, operator) {
+    const a = parseFloat(aStr);
+    const b = parseFloat(bStr);
+    if (Number.isNaN(a) || Number.isNaN(b)) return "오류";
+    let res;
+    switch (operator) {
+      case "+": res = a + b; break;
+      case "-": res = a - b; break;
+      case "*": res = a * b; break;
+      case "/":
+        if (b === 0) return "오류";
+        res = a / b;
+        break;
+      default: return bStr;
+    }
+    return cleanNumber(res);
+  }
+
+  function inputNum(ch) {
+    if (current === "오류") current = "0";
+    if (resetNext) {
+      current = ch === "." ? "0." : ch;
+      resetNext = false;
+      if (!op) lastExpr = "";
+      updateUI();
+      return;
+    }
+    if (ch === ".") {
+      if (!current.includes(".")) current += ".";
+    } else {
+      if (current === "0") current = ch;
+      else if (current.replace(/[-.]/g, "").length < 14) current += ch;
+    }
+    updateUI();
+  }
+
+  function chooseOp(nextOp) {
+    if (current === "오류") return;
+    if (op && prev !== null && !resetNext) {
+      const res = compute(prev, current, op);
+      current = res;
+      prev = res === "오류" ? null : res;
+    } else {
+      prev = current;
+    }
+    op = nextOp;
+    resetNext = true;
+    updateUI();
+  }
+
+  function equals() {
+    if (!op || prev === null) return;
+    const exprText = `${formatDisplay(prev)} ${opSymbol[op]} ${formatDisplay(current)}`;
+    const res = compute(prev, current, op);
+    if (res !== "오류") {
+      const items = loadHistory();
+      items.unshift({ expr: exprText, res });
+      saveHistory(items);
+      renderHistory();
+    }
+    lastExpr = `${exprText} =`;
+    current = res;
+    prev = null;
+    op = null;
+    resetNext = true;
+    updateUI();
+  }
+
+  function clearAll() {
+    if (current !== "0" && prev !== null && !resetNext) {
+      current = "0";
+    } else {
+      current = "0";
+      prev = null;
+      op = null;
+      resetNext = false;
+      lastExpr = "";
+    }
+    updateUI();
+  }
+
+  function backspace() {
+    if (resetNext || current === "오류") {
+      current = "0";
+      resetNext = false;
+      updateUI();
+      return;
+    }
+    if (current.length <= 1 || (current.length === 2 && current.startsWith("-"))) {
+      current = "0";
+    } else {
+      current = current.slice(0, -1);
+    }
+    updateUI();
+  }
+
+  function toggleSign() {
+    if (current === "0" || current === "오류") return;
+    current = current.startsWith("-") ? current.slice(1) : "-" + current;
+    updateUI();
+  }
+
+  function percent() {
+    if (current === "오류") return;
+    const val = parseFloat(current);
+    current = cleanNumber(val / 100);
+    updateUI();
+  }
+
+  document.getElementById("keypad").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.num !== undefined) inputNum(btn.dataset.num);
+    else if (btn.dataset.op !== undefined) chooseOp(btn.dataset.op);
+    else if (btn.dataset.action === "clear") clearAll();
+    else if (btn.dataset.action === "sign") toggleSign();
+    else if (btn.dataset.action === "percent") percent();
+    else if (btn.dataset.action === "equals") equals();
+  });
+
+  document.getElementById("backspaceBtn").addEventListener("click", backspace);
+
+  historyToggle.addEventListener("click", () => {
+    historyPane.classList.toggle("open");
+  });
+
+  closeHistoryBtn.addEventListener("click", () => {
+    historyPane.classList.remove("open");
+  });
+
+  clearHistoryBtn.addEventListener("click", () => {
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (/^[0-9.]$/.test(e.key)) { inputNum(e.key); }
+    else if (["+", "-", "*", "/"].includes(e.key)) { e.preventDefault(); chooseOp(e.key); }
+    else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); equals(); }
+    else if (e.key === "Backspace") { backspace(); }
+    else if (e.key === "Escape") { clearAll(); }
+    else if (e.key === "%") { percent(); }
+  });
+
+  renderHistory();
+  updateUI();
+})();
+</script>
+</body>
+</html>
