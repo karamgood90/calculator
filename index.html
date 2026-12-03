@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>계산기</title>
+<title>무료 온라인 계산기 | 사칙연산·백분율·계산 기록</title>
+<meta name="description" content="설치 없이 브라우저에서 바로 쓰는 무료 기본 계산기입니다. 사칙연산, 백분율, 부호 전환, 계산 기록 저장과 키보드 단축키를 지원하며 PC와 모바일에서 모두 사용할 수 있습니다.">
+<meta name="google-adsense-account" content="ca-pub-3411604664304040">
+<link rel="canonical" href="https://karamgood90.github.io/calculator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3411604664304040" crossorigin="anonymous"></script>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -56,14 +60,15 @@
   html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    min-height: 100%;
     background: var(--bg);
     color: var(--text);
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
 
   .app {
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
     max-width: 960px;
     margin: 0 auto;
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
@@ -374,6 +379,204 @@
       position: static;
     }
   }
+
+  /* ---- 계산기 아래 안내 영역 ---- */
+  .info {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 4px 16px calc(36px + env(safe-area-inset-bottom));
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    color: var(--text);
+  }
+
+  .info, .info * {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .info-divider {
+    height: 1px;
+    margin: 20px 0 4px;
+    background: var(--border);
+  }
+
+  .info h2 {
+    margin: 26px 0 6px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .info .info-lead {
+    margin: 0 0 18px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 720px) {
+    .info-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .info-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 20px 16px;
+  }
+
+  .info-card h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .info-card p {
+    margin: 0 0 8px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+
+  .info-card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .info-card ol,
+  .info-card ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+
+  .info-card li {
+    margin: 3px 0;
+  }
+
+  .info-card li strong,
+  .info-card p strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .info kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .shortcut-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    align-items: center;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .shortcut-list .keys {
+    white-space: nowrap;
+  }
+
+  .info details {
+    margin-top: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0 18px;
+  }
+
+  .info details[open] {
+    padding-bottom: 12px;
+  }
+
+  .info summary {
+    padding: 15px 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .info summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .info summary::after {
+    content: "+";
+    float: right;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .info details[open] summary::after {
+    content: "\2212";
+  }
+
+  .info details p,
+  .info details ul {
+    margin: 0 0 8px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+
+  .info details ul {
+    padding-left: 18px;
+  }
+
+  .info details p:last-child,
+  .info details ul:last-child {
+    margin-bottom: 0;
+  }
+
+  .info-details p strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .info-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+
+  .info-footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .info-footer a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
 </style>
 </head>
 <body>
@@ -430,6 +633,81 @@
       <div class="history-list" id="historyList"></div>
     </aside>
   </div>
+
+  <section class="info" id="guide" aria-label="계산기 사용 안내">
+    <div class="info-divider"></div>
+    <h2>계산기 사용 안내</h2>
+    <p class="info-lead">
+      설치도 회원가입도 필요 없는 무료 기본 계산기입니다. 사칙연산과 백분율, 부호 전환, 계산 기록을 지원합니다.
+      아래에 사용 방법과 키보드 단축키, 계산 기록이 저장되는 방식과 개인정보 처리에 대해 정리했습니다.
+    </p>
+
+    <div class="info-grid">
+      <section class="info-card">
+        <h3>사용 방법</h3>
+        <ol>
+          <li>화면 아래 키패드에서 숫자를 누릅니다.</li>
+          <li><strong>÷ × − +</strong> 가운데 필요한 연산자를 누릅니다.</li>
+          <li>이어서 다음 숫자를 누르고 <strong>=</strong>를 누르면 결과가 확정됩니다.</li>
+          <li>결과가 나온 뒤 숫자를 누르면 그 숫자부터 새 계산이 시작됩니다.</li>
+          <li>연산자를 연속해서 누르면 앞의 계산 결과에 이어서 계산합니다.</li>
+        </ol>
+      </section>
+
+      <section class="info-card">
+        <h3>키보드 단축키</h3>
+        <div class="shortcut-list">
+          <span class="keys"><kbd>0</kbd>–<kbd>9</kbd> <kbd>.</kbd></span><span>숫자와 소수점 입력</span>
+          <span class="keys"><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></span><span>사칙연산</span>
+          <span class="keys"><kbd>Enter</kbd> 또는 <kbd>=</kbd></span><span>결과 확정</span>
+          <span class="keys"><kbd>Backspace</kbd></span><span>마지막 한 자리 지우기</span>
+          <span class="keys"><kbd>Esc</kbd></span><span>입력한 내용 모두 지우기(AC)</span>
+          <span class="keys"><kbd>%</kbd></span><span>입력값을 백분율로 바꾸기</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="info-details">
+      <details>
+        <summary>계산은 어떤 순서로 처리되나요?</summary>
+        <p>입력한 순서대로 차례로 계산하는 기본형 계산기입니다. 예를 들어 <strong>2 + 3 × 4</strong>는 곱하기를 먼저 하지 않고 (2+3)×4로 처리되어 20이 됩니다. 곱하기·나누기를 먼저 계산해야 하는 식은 그 부분을 먼저 끝낸 뒤 결과에 더하는 식으로 나누어 계산해 주세요.</p>
+      </details>
+
+      <details>
+        <summary>계산 기록은 어디에 저장되나요?</summary>
+        <p>계산 기록은 서버로 전송되지 않고 지금 사용 중인 브라우저 안에만 저장됩니다. 최근 30건까지 보관되며, 기록 목록의 <strong>비우기</strong>를 누르거나 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다. 다른 기기나 다른 브라우저에서는 보이지 않습니다.</p>
+      </details>
+
+      <details>
+        <summary>나누기에서 이상한 값이 나옵니다</summary>
+        <p>0으로 나누면 결과 자리에 <strong>오류</strong>가 표시됩니다. 숫자를 다시 누르면 새 계산이 시작됩니다. 소수점 아래가 긴 결과는 보기 좋게 반올림해서 표시합니다.</p>
+      </details>
+
+      <details>
+        <summary>휴대폰이나 태블릿에서도 쓸 수 있나요?</summary>
+        <p>같은 화면을 그대로 쓸 수 있습니다. 화면 너비에 맞춰 키패드 크기가 조정되고, 좁은 화면에서는 계산 기록이 <strong>계산 기록</strong> 버튼으로 열리는 창으로 표시됩니다. 넓은 화면에서는 기록이 계산기 옆에 나란히 놓입니다.</p>
+      </details>
+
+      <details>
+        <summary>개인정보 안내</summary>
+        <p>이 계산기는 이름·전화번호 같은 개인 식별 정보를 받지 않고, 계산에 입력한 숫자는 기기 밖으로 전송되지 않습니다. 사이트 운영 비용을 위해 Google AdSense 광고가 표시될 수 있으며, Google과 그 파트너는 쿠키를 사용해 이전 방문 기록을 바탕으로 광고를 게재할 수 있습니다. 맞춤 광고는 Google 광고 설정에서 직접 해제할 수 있습니다.</p>
+      </details>
+
+      <details>
+        <summary>문의와 오류 신고</summary>
+        <p>기능 제안이나 오류 신고는 <a href="https://github.com/karamgood90/calculator/issues" target="_blank" rel="noopener">GitHub 저장소의 이슈</a>로 남겨 주세요. 확인되는 대로 반영하겠습니다.</p>
+      </details>
+    </div>
+
+    <div class="info-footer">
+      <span>© 2026 계산기 · 무료로 제공되는 온라인 계산기</span>
+      <span>
+        <a href="https://karamgood90.github.io/">사이트 홈</a> ·
+        <a href="https://karamgood90.github.io/#privacy">개인정보처리방침</a> ·
+        <a href="https://github.com/karamgood90/calculator/issues" target="_blank" rel="noopener">GitHub 이슈</a>
+      </span>
+    </div>
+  </section>
 
 <script>
 (() => {
